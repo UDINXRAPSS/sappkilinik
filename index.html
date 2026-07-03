@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klinik Sehat Sentosa — Sistem Manajemen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink: #16302c;
+  --ink-soft: #4a625d;
+  --paper: #f7f4ee;
+  --paper-raised: #ffffff;
+  --teal: #0f4c46;
+  --teal-deep: #0a3733;
+  --teal-soft: #d7e6e2;
+  --sage: #7fa998;
+  --coral: #e0684a;
+  --coral-soft: #fbe4dd;
+  --amber: #c98a2c;
+  --amber-soft: #f7ecd6;
+  --line: #e4ddcf;
+  --radius: 10px;
+  --shadow: 0 8px 24px -12px rgba(15,76,70,0.25);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea{ font-family: inherit; font-size: inherit; }
+button{ cursor:pointer; border:none; background:none; color:inherit; }
+h1,h2,h3{ font-family: var(--font-display); letter-spacing:-0.01em; }
+.muted{ color: var(--ink-soft); }
+.small{ font-size: 0.8rem; }
+.hidden{ display:none !important; }
+
+/* ---------- APP LAYOUT ---------- */
+.app{ display:flex; min-height:100vh; }
+
+.sidebar{
+  width: 260px;
+  flex-shrink:0;
+  background: var(--teal-deep);
+  color: #eef3f1;
+  display:flex;
+  flex-direction:column;
+  padding: 24px 18px;
+  position: sticky;
+  top:0;
+  height:100vh;
+}
+.brand{ display:flex; align-items:center; gap:12px; padding: 4px 8px 28px; }
+.brand-mark{
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight:700;
+  width:36px; height:36px;
+  display:flex; align-items:center; justify-content:center;
+  background: var(--coral);
+  color:#fff;
+  border-radius: 8px;
+}
+.brand-text strong{ display:block; font-family: var(--font-display); font-size:0.98rem; }
+.brand-text small{ color: #9ec4bb; font-size:0.72rem; letter-spacing:0.04em; text-transform:uppercase; }
+
+.nav{ display:flex; flex-direction:column; gap:2px; flex:1; }
+.nav-item{
+  display:flex; align-items:center; gap:10px;
+  text-align:left;
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #cfe0db;
+  font-size:0.92rem;
+  font-weight:500;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-num{
+  font-family: var(--font-mono);
+  font-size:0.68rem;
+  color: #7fa99a;
+  width: 20px;
+}
+.nav-item:hover{ background: rgba(255,255,255,0.06); color:#fff; }
+.nav-item.is-active{ background: var(--coral); color:#fff; }
+.nav-item.is-active .nav-num{ color: rgba(255,255,255,0.75); }
+
+.sidebar-foot{ padding-top:16px; border-top:1px solid rgba(255,255,255,0.1); }
+.sidebar-foot p{ font-size:0.74rem; color:#8fb0a8; line-height:1.4; margin-bottom:10px; }
+.btn-ghost-danger{
+  font-size:0.76rem; color:#f0b3a3; border:1px solid rgba(224,104,74,0.4);
+  padding:7px 10px; border-radius:7px; width:100%;
+}
+.btn-ghost-danger:hover{ background: rgba(224,104,74,0.15); }
+
+.main{ flex:1; padding: 28px 40px 60px; max-width: 1200px; }
+
+.topbar{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:28px; }
+.topbar h1{ font-size:1.6rem; margin-bottom:4px; }
+.topbar-clock{ text-align:right; font-family: var(--font-mono); }
+.topbar-clock span{ display:block; }
+#clockTime{ font-size:1.3rem; color: var(--teal); font-weight:600; }
+
+/* ---------- SHARED COMPONENTS ---------- */
+.grid{ display:grid; gap:18px; }
+.grid-4{ grid-template-columns: repeat(4, 1fr); }
+.grid-3{ grid-template-columns: repeat(3, 1fr); }
+.grid-2{ grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1000px){ .grid-4, .grid-3{ grid-template-columns: repeat(2,1fr); } }
+
+.card{
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.stat-card{ position:relative; overflow:hidden; }
+.stat-card .stat-label{ font-size:0.76rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-soft); margin-bottom:8px; }
+.stat-card .stat-value{ font-family: var(--font-display); font-size:2rem; font-weight:700; color: var(--teal); }
+.stat-card .stat-sub{ font-size:0.78rem; color: var(--ink-soft); margin-top:4px; }
+.stat-card.accent-coral .stat-value{ color: var(--coral); }
+.stat-card.accent-amber .stat-value{ color: var(--amber); }
+
+.section-head{ display:flex; align-items:center; justify-content:space-between; margin: 30px 0 14px; }
+.section-head h2{ font-size:1.1rem; }
+
+.btn{
+  display:inline-flex; align-items:center; gap:6px;
+  background: var(--teal); color:#fff;
+  padding: 10px 16px; border-radius: 8px;
+  font-weight:600; font-size:0.88rem;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn:hover{ background: var(--teal-deep); }
+.btn:active{ transform: scale(0.98); }
+.btn.btn-coral{ background: var(--coral); }
+.btn.btn-coral:hover{ background: #c8532f; }
+.btn.btn-outline{ background:transparent; color:var(--teal); border:1.5px solid var(--teal); }
+.btn.btn-outline:hover{ background: var(--teal-soft); }
+.btn.btn-sm{ padding:6px 11px; font-size:0.78rem; }
+
+.table-wrap{ background: var(--paper-raised); border:1px solid var(--line); border-radius: var(--radius); overflow:hidden; }
+table{ width:100%; border-collapse: collapse; }
+thead th{
+  text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.04em;
+  color: var(--ink-soft); padding: 12px 16px; background: var(--teal-soft); border-bottom:1px solid var(--line);
+}
+tbody td{ padding: 13px 16px; border-bottom:1px solid var(--line); font-size:0.89rem; vertical-align:middle; }
+tbody tr:last-child td{ border-bottom:none; }
+tbody tr:hover{ background: #faf8f2; }
+.empty-row td{ text-align:center; color:var(--ink-soft); padding:34px; font-style:italic; }
+
+.badge{ display:inline-block; padding:3px 10px; border-radius:100px; font-size:0.74rem; font-weight:600; }
+.badge-teal{ background: var(--teal-soft); color: var(--teal); }
+.badge-coral{ background: var(--coral-soft); color: var(--coral); }
+.badge-amber{ background: var(--amber-soft); color: var(--amber); }
+.badge-gray{ background:#eee; color:#666; }
+
+.form-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-field{ display:flex; flex-direction:column; gap:6px; }
+.form-field.full{ grid-column: 1 / -1; }
+.form-field label{ font-size:0.78rem; font-weight:600; color: var(--ink-soft); }
+.form-field input, .form-field select, .form-field textarea{
+  padding: 10px 12px; border:1.5px solid var(--line); border-radius:7px; background:#fff; color: var(--ink);
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus{
+  outline:none; border-color: var(--teal);
+}
+.form-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:18px; grid-column: 1/-1; }
+
+.toolbar{ display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
+.toolbar input[type=text], .toolbar select{
+  padding: 9px 12px; border:1.5px solid var(--line); border-radius:7px; background:#fff; min-width:200px;
+}
+.icon-btn{ font-size:1.4rem; line-height:1; color: var(--ink-soft); }
+.icon-btn:hover{ color: var(--coral); }
+
+/* Queue board (signature element) */
+.queue-board{
+  background: var(--teal-deep);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 26px;
+  display:flex;
+  gap: 30px;
+  align-items:center;
+  margin-bottom: 26px;
+}
+.queue-now{ text-align:center; }
+.queue-now .label{ font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#8fb0a8; }
+.queue-now .number{ font-family: var(--font-mono); font-size:3rem; font-weight:700; color: var(--coral); line-height:1.1; }
+.queue-now .name{ font-size:0.95rem; margin-top:4px; }
+.queue-divider{ width:1px; height:60px; background: rgba(255,255,255,0.15); }
+.queue-next{ display:flex; gap:16px; flex-wrap:wrap; }
+.queue-next .chip{
+  font-family: var(--font-mono); background: rgba(255,255,255,0.08);
+  padding: 7px 13px; border-radius: 100px; font-size:0.84rem;
+}
+
+/* Modal */
+.modal-overlay{
+  position:fixed; inset:0; background: rgba(15,30,28,0.5);
+  display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
+}
+.modal{ background:#fff; border-radius: 12px; width:100%; max-width:560px; max-height:88vh; overflow-y:auto; box-shadow: var(--shadow); }
+.modal-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); }
+.modal-head h3{ font-size:1.05rem; }
+.modal-body{ padding: 22px; }
+
+.toast{
+  position:fixed; bottom:24px; right:24px; background: var(--teal-deep); color:#fff;
+  padding: 13px 20px; border-radius: 8px; font-size:0.88rem; box-shadow: var(--shadow); z-index:200;
+}
+
+.invoice-preview{ font-family: var(--font-mono); font-size:0.85rem; }
+.invoice-preview .line{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); }
+.invoice-preview .line.total{ font-weight:700; border-bottom:none; border-top:2px solid var(--ink); margin-top:6px; padding-top:10px; font-size:1rem; }
+
+@media (max-width: 860px){
+  .sidebar{ display:none; }
+  .main{ padding: 20px; }
+  .form-grid{ grid-template-columns: 1fr; }
+  .queue-board{ flex-direction:column; align-items:flex-start; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">+</span>
+      <div class="brand-text">
+        <strong>Sehat Sentosa</strong>
+        <small>Sistem Klinik</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item is-active" data-view="dashboard">
+        <span class="nav-num">01</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="pasien">
+        <span class="nav-num">02</span> Pendaftaran Pasien
+      </button>
+      <button class="nav-item" data-view="rekam">
+        <span class="nav-num">03</span> Rekam Medis
+      </button>
+      <button class="nav-item" data-view="antrian">
+        <span class="nav-num">04</span> Antrian
+      </button>
+      <button class="nav-item" data-view="jadwal">
+        <span class="nav-num">05</span> Jadwal Dokter
+      </button>
+      <button class="nav-item" data-view="billing">
+        <span class="nav-num">06</span> Billing &amp; Pembayaran
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p>Data tersimpan lokal<br>di browser ini.</p>
+      <button id="resetDataBtn" class="btn-ghost-danger">Reset semua data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Dashboard</h1>
+        <p id="viewSubtitle" class="muted">Ringkasan operasional klinik hari ini</p>
+      </div>
+      <div class="topbar-clock">
+        <span id="clockTime">--:--</span>
+        <span id="clockDate" class="muted small">-</span>
+      </div>
+    </header>
+
+    <section id="view-root" class="view-root">
+      <!-- konten dirender oleh JS -->
+    </section>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div id="modalOverlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Judul</h3>
+      <button id="modalClose" class="icon-btn">&times;</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/**
+ * storage.js
+ * Lapisan data sederhana berbasis localStorage.
+ * Semua modul (pasien, rekam medis, antrian, jadwal, billing) memakai
+ * helper ini supaya nanti gampang diganti ke backend/API asli
+ * (tinggal ganti isi fungsi get/save di bawah, interface-nya tetap sama).
+ */
+
+const DB_KEYS = {
+  PASIEN: 'klinik_pasien',
+  REKAM_MEDIS: 'klinik_rekam_medis',
+  ANTRIAN: 'klinik_antrian',
+  DOKTER: 'klinik_dokter',
+  JADWAL: 'klinik_jadwal',
+  INVOICE: 'klinik_invoice',
+  LAYANAN: 'klinik_layanan', // daftar harga layanan/tindakan untuk billing
+};
+
+const Storage = {
+  get(key, fallback = []) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      console.error('Gagal membaca storage:', key, e);
+      return fallback;
+    }
+  },
+
+  save(key, data) {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      return true;
+    } catch (e) {
+      console.error('Gagal menyimpan storage:', key, e);
+      return false;
+    }
+  },
+
+  // Generate ID unik sederhana, contoh: PSN-0001
+  nextId(prefix, list) {
+    const num = (list.length + 1).toString().padStart(4, '0');
+    return `${prefix}-${num}`;
+  },
+
+  resetAll() {
+    Object.values(DB_KEYS).forEach((k) => localStorage.removeItem(k));
+  },
+
+  seedIfEmpty() {
+    // Data contoh dokter
+    if (Storage.get(DB_KEYS.DOKTER).length === 0) {
+      Storage.save(DB_KEYS.DOKTER, [
+        { id: 'DOK-0001', nama: 'dr. Amelia Putri', spesialisasi: 'Umum' },
+        { id: 'DOK-0002', nama: 'dr. Bagus Santoso, Sp.A', spesialisasi: 'Anak' },
+        { id: 'DOK-0003', nama: 'dr. Citra Wulandari, Sp.PD', spesialisasi: 'Penyakit Dalam' },
+      ]);
+    }
+
+    // Data contoh daftar layanan & harga (untuk billing)
+    if (Storage.get(DB_KEYS.LAYANAN).length === 0) {
+      Storage.save(DB_KEYS.LAYANAN, [
+        { id: 'LYN-0001', nama: 'Konsultasi Umum', harga: 75000 },
+        { id: 'LYN-0002', nama: 'Konsultasi Spesialis', harga: 150000 },
+        { id: 'LYN-0003', nama: 'Obat Generik (paket)', harga: 50000 },
+        { id: 'LYN-0004', nama: 'Cek Tekanan Darah', harga: 20000 },
+        { id: 'LYN-0005', nama: 'Suntik / Injeksi', harga: 35000 },
+        { id: 'LYN-0006', nama: 'Rawat Luka', harga: 60000 },
+      ]);
+    }
+  },
+};
+
+function formatRupiah(num) {
+  return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+}
+
+function formatTanggal(dateStr) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.add('hidden'), 2600);
+}
+
+function openModal(title, bodyHtml) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  document.getElementById('modalBody').innerHTML = '';
+}
+
+
+/**
+ * pasien.js — Modul Pendaftaran Pasien
+ */
+
+const PasienModule = {
+
+  render() {
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+
+    return `
+      <div class="toolbar">
+        <input type="text" id="searchPasien" placeholder="Cari nama / no. RM...">
+        <button class="btn btn-coral" id="btnTambahPasien">+ Daftarkan Pasien Baru</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No. RM</th>
+              <th>Nama Pasien</th>
+              <th>NIK</th>
+              <th>Tgl Lahir</th>
+              <th>Telepon</th>
+              <th>Terdaftar</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="pasienTableBody">
+            ${this.renderRows(pasienList)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  },
+
+  renderRows(list) {
+    if (list.length === 0) {
+      return `<tr class="empty-row"><td colspan="7">Belum ada pasien terdaftar. Klik "Daftarkan Pasien Baru" untuk mulai.</td></tr>`;
+    }
+    return list.map(p => `
+      <tr>
+        <td><span class="badge badge-teal">${p.id}</span></td>
+        <td><strong>${p.nama}</strong></td>
+        <td>${p.nik || '-'}</td>
+        <td>${p.tanggalLahir ? formatTanggal(p.tanggalLahir) : '-'}</td>
+        <td>${p.telepon || '-'}</td>
+        <td class="muted small">${formatTanggal(p.dibuatPada)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="PasienModule.lihatDetail('${p.id}')">Detail</button>
+          <button class="btn btn-outline btn-sm" onclick="PasienModule.bukaFormEdit('${p.id}')">Edit</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--coral);" onclick="PasienModule.hapus('${p.id}')">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  },
+
+  afterRender() {
+    document.getElementById('btnTambahPasien').addEventListener('click', () => this.bukaFormTambah());
+
+    document.getElementById('searchPasien').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      const list = Storage.get(DB_KEYS.PASIEN).filter(p =>
+        p.nama.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+      );
+      document.getElementById('pasienTableBody').innerHTML = this.renderRows(list);
+    });
+  },
+
+  formHtml(p = {}) {
+    return `
+      <form id="formPasien" class="form-grid">
+        <div class="form-field full">
+          <label>Nama Lengkap *</label>
+          <input type="text" name="nama" required value="${p.nama || ''}">
+        </div>
+        <div class="form-field">
+          <label>NIK</label>
+          <input type="text" name="nik" maxlength="16" value="${p.nik || ''}">
+        </div>
+        <div class="form-field">
+          <label>Tanggal Lahir</label>
+          <input type="date" name="tanggalLahir" value="${p.tanggalLahir || ''}">
+        </div>
+        <div class="form-field">
+          <label>Jenis Kelamin</label>
+          <select name="jenisKelamin">
+            <option value="Laki-laki" ${p.jenisKelamin === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+            <option value="Perempuan" ${p.jenisKelamin === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>No. Telepon</label>
+          <input type="text" name="telepon" value="${p.telepon || ''}">
+        </div>
+        <div class="form-field full">
+          <label>Alamat</label>
+          <textarea name="alamat" rows="2">${p.alamat || ''}</textarea>
+        </div>
+        <div class="form-field full">
+          <label>Alergi / Riwayat Penting (opsional)</label>
+          <input type="text" name="alergi" placeholder="mis. Alergi Amoxicillin" value="${p.alergi || ''}">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn btn-coral">${p.id ? 'Simpan Perubahan' : 'Simpan Pasien'}</button>
+        </div>
+      </form>
+    `;
+  },
+
+  bukaFormTambah() {
+    openModal('Daftarkan Pasien Baru', this.formHtml());
+
+    document.getElementById('formPasien').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const list = Storage.get(DB_KEYS.PASIEN);
+      const pasienBaru = {
+        id: Storage.nextId('PSN', list),
+        nama: fd.get('nama'),
+        nik: fd.get('nik'),
+        tanggalLahir: fd.get('tanggalLahir'),
+        jenisKelamin: fd.get('jenisKelamin'),
+        telepon: fd.get('telepon'),
+        alamat: fd.get('alamat'),
+        alergi: fd.get('alergi'),
+        dibuatPada: new Date().toISOString(),
+      };
+      list.push(pasienBaru);
+      Storage.save(DB_KEYS.PASIEN, list);
+      closeModal();
+      showToast(`Pasien ${pasienBaru.nama} berhasil didaftarkan (${pasienBaru.id})`);
+      App.renderView('pasien');
+    });
+  },
+
+  bukaFormEdit(id) {
+    const list = Storage.get(DB_KEYS.PASIEN);
+    const pasien = list.find(p => p.id === id);
+    if (!pasien) return;
+
+    openModal(`Edit Pasien — ${pasien.nama}`, this.formHtml(pasien));
+
+    document.getElementById('formPasien').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const idx = list.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      list[idx] = {
+        ...list[idx],
+        nama: fd.get('nama'),
+        nik: fd.get('nik'),
+        tanggalLahir: fd.get('tanggalLahir'),
+        jenisKelamin: fd.get('jenisKelamin'),
+        telepon: fd.get('telepon'),
+        alamat: fd.get('alamat'),
+        alergi: fd.get('alergi'),
+      };
+      Storage.save(DB_KEYS.PASIEN, list);
+      closeModal();
+      showToast(`Data pasien ${list[idx].nama} berhasil diperbarui`);
+      App.renderView('pasien');
+    });
+  },
+
+  hapus(id) {
+    const list = Storage.get(DB_KEYS.PASIEN);
+    const pasien = list.find(p => p.id === id);
+    if (!pasien) return;
+    if (!confirm(`Hapus data pasien "${pasien.nama}" (${pasien.id})? Tindakan ini tidak bisa dibatalkan.`)) return;
+
+    Storage.save(DB_KEYS.PASIEN, list.filter(p => p.id !== id));
+    showToast(`Pasien ${pasien.nama} berhasil dihapus`);
+    App.renderView('pasien');
+  },
+
+  lihatDetail(id) {
+    const pasien = Storage.get(DB_KEYS.PASIEN).find(p => p.id === id);
+    if (!pasien) return;
+    const riwayat = Storage.get(DB_KEYS.REKAM_MEDIS).filter(r => r.pasienId === id);
+
+    const html = `
+      <div class="grid grid-2" style="margin-bottom:16px;">
+        <div><span class="muted small">No. RM</span><br><strong>${pasien.id}</strong></div>
+        <div><span class="muted small">NIK</span><br><strong>${pasien.nik || '-'}</strong></div>
+        <div><span class="muted small">Tanggal Lahir</span><br><strong>${pasien.tanggalLahir ? formatTanggal(pasien.tanggalLahir) : '-'}</strong></div>
+        <div><span class="muted small">Jenis Kelamin</span><br><strong>${pasien.jenisKelamin || '-'}</strong></div>
+        <div><span class="muted small">Telepon</span><br><strong>${pasien.telepon || '-'}</strong></div>
+        <div><span class="muted small">Alergi</span><br><strong>${pasien.alergi || '-'}</strong></div>
+        <div class="form-field full"><span class="muted small">Alamat</span><br><strong>${pasien.alamat || '-'}</strong></div>
+      </div>
+      <h3 style="font-size:0.95rem; margin-bottom:8px;">Riwayat Kunjungan (${riwayat.length})</h3>
+      ${riwayat.length === 0 ? '<p class="muted small">Belum ada rekam medis.</p>' :
+        riwayat.map(r => `
+          <div class="card" style="margin-bottom:8px; padding:12px 14px;">
+            <div class="muted small">${formatTanggal(r.tanggal)} — ${r.dokter}</div>
+            <div><strong>Diagnosis:</strong> ${r.diagnosis}</div>
+          </div>
+        `).join('')
+      }
+    `;
+    openModal(`Detail Pasien — ${pasien.nama}`, html);
+  },
+};
+
+
+/**
+ * rekamMedis.js — Modul Rekam Medis
+ */
+
+const RekamMedisModule = {
+
+  render() {
+    const list = Storage.get(DB_KEYS.REKAM_MEDIS).slice().reverse();
+    const pasienAda = Storage.get(DB_KEYS.PASIEN).length > 0;
+
+    return `
+      <div class="toolbar">
+        <button class="btn btn-coral" id="btnTambahRekam" ${!pasienAda ? 'disabled title="Daftarkan pasien dulu"' : ''}>
+          + Catat Rekam Medis Baru
+        </button>
+        ${!pasienAda ? '<span class="muted small">Belum ada pasien. Daftarkan pasien terlebih dahulu di menu Pendaftaran Pasien.</span>' : ''}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Pasien</th>
+              <th>Dokter</th>
+              <th>Diagnosis</th>
+              <th>Tindakan</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="rekamTableBody">
+            ${this.renderRows(list)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  },
+
+  renderRows(list) {
+    if (list.length === 0) {
+      return `<tr class="empty-row"><td colspan="6">Belum ada rekam medis tercatat.</td></tr>`;
+    }
+    return list.map(r => `
+      <tr>
+        <td class="small">${formatTanggal(r.tanggal)}</td>
+        <td><strong>${r.pasienNama}</strong></td>
+        <td>${r.dokter}</td>
+        <td>${r.diagnosis}</td>
+        <td>${r.tindakan || '-'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="RekamMedisModule.lihatDetail('${r.id}')">Lihat</button>
+          <button class="btn btn-outline btn-sm" onclick="RekamMedisModule.bukaFormEdit('${r.id}')">Edit</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--coral);" onclick="RekamMedisModule.hapus('${r.id}')">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  },
+
+  afterRender() {
+    const btn = document.getElementById('btnTambahRekam');
+    if (btn && !btn.disabled) {
+      btn.addEventListener('click', () => this.bukaFormTambah());
+    }
+  },
+
+  formHtml(r = {}) {
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+    const dokterList = Storage.get(DB_KEYS.DOKTER);
+    return `
+      <form id="formRekam" class="form-grid">
+        <div class="form-field full">
+          <label>Pasien *</label>
+          <select name="pasienId" required ${r.id ? 'disabled' : ''}>
+            <option value="">-- Pilih Pasien --</option>
+            ${pasienList.map(p => `<option value="${p.id}" ${p.id === r.pasienId ? 'selected' : ''}>${p.nama} (${p.id})</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Dokter Pemeriksa *</label>
+          <select name="dokter" required>
+            ${dokterList.map(d => `<option value="${d.nama}" ${d.nama === r.dokter ? 'selected' : ''}>${d.nama}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Tanggal Periksa *</label>
+          <input type="date" name="tanggal" required value="${r.tanggal || new Date().toISOString().slice(0,10)}">
+        </div>
+        <div class="form-field full">
+          <label>Keluhan</label>
+          <textarea name="keluhan" rows="2" placeholder="Keluhan yang disampaikan pasien">${r.keluhan || ''}</textarea>
+        </div>
+        <div class="form-field full">
+          <label>Diagnosis *</label>
+          <input type="text" name="diagnosis" required placeholder="mis. ISPA ringan" value="${r.diagnosis || ''}">
+        </div>
+        <div class="form-field full">
+          <label>Tindakan / Terapi</label>
+          <input type="text" name="tindakan" placeholder="mis. Resep obat, rawat luka" value="${r.tindakan || ''}">
+        </div>
+        <div class="form-field full">
+          <label>Catatan Tambahan</label>
+          <textarea name="catatan" rows="2">${r.catatan || ''}</textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn btn-coral">${r.id ? 'Simpan Perubahan' : 'Simpan Rekam Medis'}</button>
+        </div>
+      </form>
+    `;
+  },
+
+  bukaFormTambah() {
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+    openModal('Catat Rekam Medis', this.formHtml());
+
+    document.getElementById('formRekam').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const list = Storage.get(DB_KEYS.REKAM_MEDIS);
+      const pasien = pasienList.find(p => p.id === fd.get('pasienId'));
+
+      const rekamBaru = {
+        id: Storage.nextId('RM', list),
+        pasienId: fd.get('pasienId'),
+        pasienNama: pasien ? pasien.nama : '-',
+        dokter: fd.get('dokter'),
+        tanggal: fd.get('tanggal'),
+        keluhan: fd.get('keluhan'),
+        diagnosis: fd.get('diagnosis'),
+        tindakan: fd.get('tindakan'),
+        catatan: fd.get('catatan'),
+        dibuatPada: new Date().toISOString(),
+      };
+      list.push(rekamBaru);
+      Storage.save(DB_KEYS.REKAM_MEDIS, list);
+      closeModal();
+      showToast(`Rekam medis untuk ${rekamBaru.pasienNama} berhasil disimpan`);
+      App.renderView('rekam');
+    });
+  },
+
+  bukaFormEdit(id) {
+    const list = Storage.get(DB_KEYS.REKAM_MEDIS);
+    const r = list.find(x => x.id === id);
+    if (!r) return;
+
+    openModal(`Edit Rekam Medis — ${r.id}`, this.formHtml(r));
+
+    document.getElementById('formRekam').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      list[idx] = {
+        ...list[idx],
+        dokter: fd.get('dokter'),
+        tanggal: fd.get('tanggal'),
+        keluhan: fd.get('keluhan'),
+        diagnosis: fd.get('diagnosis'),
+        tindakan: fd.get('tindakan'),
+        catatan: fd.get('catatan'),
+      };
+      Storage.save(DB_KEYS.REKAM_MEDIS, list);
+      closeModal();
+      showToast(`Rekam medis ${list[idx].id} berhasil diperbarui`);
+      App.renderView('rekam');
+    });
+  },
+
+  hapus(id) {
+    const list = Storage.get(DB_KEYS.REKAM_MEDIS);
+    const r = list.find(x => x.id === id);
+    if (!r) return;
+    if (!confirm(`Hapus rekam medis "${r.id}" milik ${r.pasienNama}? Tindakan ini tidak bisa dibatalkan.`)) return;
+
+    Storage.save(DB_KEYS.REKAM_MEDIS, list.filter(x => x.id !== id));
+    showToast(`Rekam medis ${r.id} berhasil dihapus`);
+    App.renderView('rekam');
+  },
+
+  lihatDetail(id) {
+    const r = Storage.get(DB_KEYS.REKAM_MEDIS).find(x => x.id === id);
+    if (!r) return;
+    const html = `
+      <div class="grid grid-2" style="margin-bottom:14px;">
+        <div><span class="muted small">Pasien</span><br><strong>${r.pasienNama}</strong></div>
+        <div><span class="muted small">Dokter</span><br><strong>${r.dokter}</strong></div>
+        <div><span class="muted small">Tanggal</span><br><strong>${formatTanggal(r.tanggal)}</strong></div>
+        <div><span class="muted small">ID Rekam</span><br><strong>${r.id}</strong></div>
+      </div>
+      <p class="muted small">Keluhan</p><p style="margin-bottom:10px;">${r.keluhan || '-'}</p>
+      <p class="muted small">Diagnosis</p><p style="margin-bottom:10px;"><strong>${r.diagnosis}</strong></p>
+      <p class="muted small">Tindakan / Terapi</p><p style="margin-bottom:10px;">${r.tindakan || '-'}</p>
+      <p class="muted small">Catatan</p><p>${r.catatan || '-'}</p>
+    `;
+    openModal(`Rekam Medis — ${r.id}`, html);
+  },
+};
+
+
+/**
+ * antrian.js — Modul Antrian Pasien
+ * Status antrian: menunggu -> dipanggil -> selesai (atau dilewati)
+ */
+
+const AntrianModule = {
+
+  render() {
+    const today = new Date().toISOString().slice(0, 10);
+    const semua = Storage.get(DB_KEYS.ANTRIAN).filter(a => a.tanggal === today);
+    const dipanggil = semua.find(a => a.status === 'dipanggil');
+    const menunggu = semua.filter(a => a.status === 'menunggu').sort((a,b) => a.nomor - b.nomor);
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+
+    return `
+      <div class="queue-board">
+        <div class="queue-now">
+          <div class="label">Sedang Dilayani</div>
+          <div class="number">${dipanggil ? String(dipanggil.nomor).padStart(3,'0') : '—'}</div>
+          <div class="name">${dipanggil ? dipanggil.pasienNama : 'Belum ada panggilan'}</div>
+        </div>
+        <div class="queue-divider"></div>
+        <div class="queue-next">
+          <div>
+            <div class="label" style="margin-bottom:8px;">Berikutnya (${menunggu.length})</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              ${menunggu.slice(0,6).map(a => `<span class="chip">${String(a.nomor).padStart(3,'0')}</span>`).join('') || '<span class="chip">Kosong</span>'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="antrianPasienSelect">
+          <option value="">-- Pilih pasien untuk ambil nomor --</option>
+          ${pasienList.map(p => `<option value="${p.id}">${p.nama} (${p.id})</option>`).join('')}
+        </select>
+        <button class="btn btn-coral" id="btnAmbilNomor">+ Ambil Nomor Antrian</button>
+        ${dipanggil ? `<button class="btn btn-outline" id="btnSelesaikan">Selesaikan Nomor Saat Ini</button>` : `<button class="btn btn-outline" id="btnPanggilBerikutnya" ${menunggu.length === 0 ? 'disabled' : ''}>Panggil Nomor Berikutnya</button>`}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>No.</th><th>Pasien</th><th>Waktu Ambil</th><th>Status</th></tr>
+          </thead>
+          <tbody id="antrianTableBody">
+            ${this.renderRows(semua)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  },
+
+  renderRows(list) {
+    if (list.length === 0) {
+      return `<tr class="empty-row"><td colspan="4">Belum ada antrian hari ini.</td></tr>`;
+    }
+    const badgeMap = {
+      menunggu: 'badge-amber',
+      dipanggil: 'badge-coral',
+      selesai: 'badge-teal',
+    };
+    return list.slice().sort((a,b)=>a.nomor-b.nomor).map(a => `
+      <tr>
+        <td><strong>${String(a.nomor).padStart(3,'0')}</strong></td>
+        <td>${a.pasienNama}</td>
+        <td class="small muted">${new Date(a.diambilPada).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td>
+        <td><span class="badge ${badgeMap[a.status]}">${a.status}</span></td>
+      </tr>
+    `).join('');
+  },
+
+  afterRender() {
+    const btnAmbil = document.getElementById('btnAmbilNomor');
+    if (btnAmbil) btnAmbil.addEventListener('click', () => this.ambilNomor());
+
+    const btnPanggil = document.getElementById('btnPanggilBerikutnya');
+    if (btnPanggil) btnPanggil.addEventListener('click', () => this.panggilBerikutnya());
+
+    const btnSelesai = document.getElementById('btnSelesaikan');
+    if (btnSelesai) btnSelesai.addEventListener('click', () => this.selesaikanSaatIni());
+  },
+
+  ambilNomor() {
+    const select = document.getElementById('antrianPasienSelect');
+    const pasienId = select.value;
+    if (!pasienId) { showToast('Pilih pasien terlebih dahulu'); return; }
+    const pasien = Storage.get(DB_KEYS.PASIEN).find(p => p.id === pasienId);
+
+    const today = new Date().toISOString().slice(0, 10);
+    const list = Storage.get(DB_KEYS.ANTRIAN);
+    const todayList = list.filter(a => a.tanggal === today);
+    const nomorBaru = todayList.length > 0 ? Math.max(...todayList.map(a => a.nomor)) + 1 : 1;
+
+    list.push({
+      id: Storage.nextId('ANT', list),
+      nomor: nomorBaru,
+      pasienId,
+      pasienNama: pasien.nama,
+      tanggal: today,
+      status: 'menunggu',
+      diambilPada: new Date().toISOString(),
+    });
+    Storage.save(DB_KEYS.ANTRIAN, list);
+    showToast(`Nomor antrian ${String(nomorBaru).padStart(3,'0')} untuk ${pasien.nama} berhasil diambil`);
+    App.renderView('antrian');
+  },
+
+  panggilBerikutnya() {
+    const today = new Date().toISOString().slice(0, 10);
+    const list = Storage.get(DB_KEYS.ANTRIAN);
+    const menunggu = list.filter(a => a.tanggal === today && a.status === 'menunggu').sort((a,b)=>a.nomor-b.nomor);
+    if (menunggu.length === 0) return;
+    const target = list.find(a => a.id === menunggu[0].id);
+    target.status = 'dipanggil';
+    Storage.save(DB_KEYS.ANTRIAN, list);
+    showToast(`Memanggil nomor ${String(target.nomor).padStart(3,'0')} — ${target.pasienNama}`);
+    App.renderView('antrian');
+  },
+
+  selesaikanSaatIni() {
+    const today = new Date().toISOString().slice(0, 10);
+    const list = Storage.get(DB_KEYS.ANTRIAN);
+    const target = list.find(a => a.tanggal === today && a.status === 'dipanggil');
+    if (!target) return;
+    target.status = 'selesai';
+    Storage.save(DB_KEYS.ANTRIAN, list);
+    showToast(`Nomor ${String(target.nomor).padStart(3,'0')} selesai dilayani`);
+    App.renderView('antrian');
+  },
+};
+
+
+/**
+ * jadwal.js — Modul Jadwal Dokter
+ */
+
+const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu'];
+
+const JadwalModule = {
+
+  render() {
+    const dokterList = Storage.get(DB_KEYS.DOKTER);
+    const jadwalList = Storage.get(DB_KEYS.JADWAL);
+
+    return `
+      <div class="toolbar">
+        <button class="btn btn-coral" id="btnTambahJadwal">+ Tambah Jadwal Praktik</button>
+      </div>
+
+      <div class="grid grid-3" id="jadwalGrid">
+        ${dokterList.map(d => this.renderKartuDokter(d, jadwalList)).join('')}
+      </div>
+    `;
+  },
+
+  renderKartuDokter(dokter, jadwalList) {
+    const jadwalDokter = jadwalList.filter(j => j.dokterId === dokter.id);
+    const urutHari = (a,b) => HARI.indexOf(a.hari) - HARI.indexOf(b.hari);
+    return `
+      <div class="card">
+        <div style="margin-bottom:10px;">
+          <strong>${dokter.nama}</strong><br>
+          <span class="badge badge-teal">${dokter.spesialisasi}</span>
+        </div>
+        ${jadwalDokter.length === 0
+          ? '<p class="muted small">Belum ada jadwal.</p>'
+          : jadwalDokter.sort(urutHari).map(j => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); font-size:0.86rem;">
+                <span>${j.hari}</span>
+                <span class="muted">${j.jamMulai} - ${j.jamSelesai}</span>
+                <span>
+                  <button class="btn btn-outline btn-sm" onclick="JadwalModule.bukaFormEdit('${j.id}')">Edit</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--coral);" onclick="JadwalModule.hapus('${j.id}')">Hapus</button>
+                </span>
+              </div>
+            `).join('')
+        }
+      </div>
+    `;
+  },
+
+  afterRender() {
+    document.getElementById('btnTambahJadwal').addEventListener('click', () => this.bukaFormTambah());
+  },
+
+  formHtml(j = {}) {
+    const dokterList = Storage.get(DB_KEYS.DOKTER);
+    return `
+      <form id="formJadwal" class="form-grid">
+        <div class="form-field full">
+          <label>Dokter *</label>
+          <select name="dokterId" required>
+            ${dokterList.map(d => `<option value="${d.id}" ${d.id === j.dokterId ? 'selected' : ''}>${d.nama} — ${d.spesialisasi}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Hari Praktik *</label>
+          <select name="hari" required>
+            ${HARI.map(h => `<option value="${h}" ${h === j.hari ? 'selected' : ''}>${h}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field"></div>
+        <div class="form-field">
+          <label>Jam Mulai *</label>
+          <input type="time" name="jamMulai" required value="${j.jamMulai || '08:00'}">
+        </div>
+        <div class="form-field">
+          <label>Jam Selesai *</label>
+          <input type="time" name="jamSelesai" required value="${j.jamSelesai || '14:00'}">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+          <button type="submit" class="btn btn-coral">${j.id ? 'Simpan Perubahan' : 'Simpan Jadwal'}</button>
+        </div>
+      </form>
+    `;
+  },
+
+  bukaFormTambah() {
+    openModal('Tambah Jadwal Praktik', this.formHtml());
+
+    document.getElementById('formJadwal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const list = Storage.get(DB_KEYS.JADWAL);
+      list.push({
+        id: Storage.nextId('JDW', list),
+        dokterId: fd.get('dokterId'),
+        hari: fd.get('hari'),
+        jamMulai: fd.get('jamMulai'),
+        jamSelesai: fd.get('jamSelesai'),
+      });
+      Storage.save(DB_KEYS.JADWAL, list);
+      closeModal();
+      showToast('Jadwal praktik berhasil ditambahkan');
+      App.renderView('jadwal');
+    });
+  },
+
+  bukaFormEdit(id) {
+    const list = Storage.get(DB_KEYS.JADWAL);
+    const j = list.find(x => x.id === id);
+    if (!j) return;
+
+    openModal('Edit Jadwal Praktik', this.formHtml(j));
+
+    document.getElementById('formJadwal').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      list[idx] = {
+        ...list[idx],
+        dokterId: fd.get('dokterId'),
+        hari: fd.get('hari'),
+        jamMulai: fd.get('jamMulai'),
+        jamSelesai: fd.get('jamSelesai'),
+      };
+      Storage.save(DB_KEYS.JADWAL, list);
+      closeModal();
+      showToast('Jadwal praktik berhasil diperbarui');
+      App.renderView('jadwal');
+    });
+  },
+
+  hapus(id) {
+    const list = Storage.get(DB_KEYS.JADWAL);
+    const j = list.find(x => x.id === id);
+    if (!j) return;
+    if (!confirm('Hapus jadwal praktik ini? Tindakan ini tidak bisa dibatalkan.')) return;
+
+    Storage.save(DB_KEYS.JADWAL, list.filter(x => x.id !== id));
+    showToast('Jadwal praktik berhasil dihapus');
+    App.renderView('jadwal');
+  },
+};
+
+
+/**
+ * billing.js — Modul Billing & Pembayaran
+ */
+
+const BillingModule = {
+  itemSementara: [], // item layanan yang sedang disusun di form invoice baru
+
+  render() {
+    const invoiceList = Storage.get(DB_KEYS.INVOICE).slice().reverse();
+    const totalBelumLunas = invoiceList.filter(i => i.status === 'belum_lunas').reduce((s,i) => s + i.total, 0);
+    const totalHariIni = invoiceList
+      .filter(i => i.dibuatPada.slice(0,10) === new Date().toISOString().slice(0,10) && i.status === 'lunas')
+      .reduce((s,i) => s + i.total, 0);
+
+    return `
+      <div class="grid grid-3" style="margin-bottom:26px;">
+        <div class="card stat-card">
+          <div class="stat-label">Pendapatan Hari Ini</div>
+          <div class="stat-value">${formatRupiah(totalHariIni)}</div>
+          <div class="stat-sub">Dari invoice lunas</div>
+        </div>
+        <div class="card stat-card accent-coral">
+          <div class="stat-label">Belum Lunas</div>
+          <div class="stat-value">${formatRupiah(totalBelumLunas)}</div>
+          <div class="stat-sub">${invoiceList.filter(i=>i.status==='belum_lunas').length} invoice tertunda</div>
+        </div>
+        <div class="card stat-card accent-amber">
+          <div class="stat-label">Total Invoice</div>
+          <div class="stat-value">${invoiceList.length}</div>
+          <div class="stat-sub">Sepanjang waktu</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-coral" id="btnBuatInvoice">+ Buat Invoice / Tagihan Baru</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>No. Invoice</th><th>Pasien</th><th>Tanggal</th><th>Total</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="invoiceTableBody">
+            ${this.renderRows(invoiceList)}
+          </tbody>
+        </table>
+      </div>
+    `;
+  },
+
+  renderRows(list) {
+    if (list.length === 0) {
+      return `<tr class="empty-row"><td colspan="6">Belum ada invoice dibuat.</td></tr>`;
+    }
+    return list.map(inv => `
+      <tr>
+        <td><span class="badge badge-teal">${inv.id}</span></td>
+        <td><strong>${inv.pasienNama}</strong></td>
+        <td class="small muted">${formatTanggal(inv.dibuatPada)}</td>
+        <td><strong>${formatRupiah(inv.total)}</strong></td>
+        <td>
+          <span class="badge ${inv.status === 'lunas' ? 'badge-teal' : 'badge-coral'}">
+            ${inv.status === 'lunas' ? 'Lunas' : 'Belum Lunas'}
+          </span>
+        </td>
+        <td style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="BillingModule.lihatInvoice('${inv.id}')">Lihat</button>
+          ${inv.status === 'belum_lunas' ? `<button class="btn btn-sm btn-coral" onclick="BillingModule.tandaiLunas('${inv.id}')">Tandai Lunas</button>` : ''}
+          <button class="btn btn-outline btn-sm" style="color:var(--coral);" onclick="BillingModule.hapus('${inv.id}')">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  },
+
+  hapus(id) {
+    const list = Storage.get(DB_KEYS.INVOICE);
+    const inv = list.find(x => x.id === id);
+    if (!inv) return;
+    if (!confirm(`Hapus invoice "${inv.id}" milik ${inv.pasienNama}? Tindakan ini tidak bisa dibatalkan.`)) return;
+
+    Storage.save(DB_KEYS.INVOICE, list.filter(x => x.id !== id));
+    showToast(`Invoice ${inv.id} berhasil dihapus`);
+    App.renderView('billing');
+  },
+
+  afterRender() {
+    document.getElementById('btnBuatInvoice').addEventListener('click', () => this.bukaFormInvoice());
+  },
+
+  bukaFormInvoice() {
+    this.itemSementara = [];
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+    const layananList = Storage.get(DB_KEYS.LAYANAN);
+
+    const html = `
+      <div class="form-field full" style="margin-bottom:14px;">
+        <label>Pasien *</label>
+        <select id="invoicePasien">
+          <option value="">-- Pilih Pasien --</option>
+          ${pasienList.map(p => `<option value="${p.id}">${p.nama} (${p.id})</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="form-field full" style="margin-bottom:14px;">
+        <label>Tambah Layanan / Tindakan</label>
+        <div style="display:flex; gap:8px;">
+          <select id="invoiceLayanan" style="flex:1;">
+            ${layananList.map(l => `<option value="${l.id}">${l.nama} — ${formatRupiah(l.harga)}</option>`).join('')}
+          </select>
+          <input type="number" id="invoiceQty" value="1" min="1" style="width:70px; padding:10px; border:1.5px solid var(--line); border-radius:7px;">
+          <button type="button" class="btn btn-outline btn-sm" id="btnTambahItem">+ Tambah</button>
+        </div>
+      </div>
+
+      <div id="invoiceItemList" class="invoice-preview" style="margin-bottom:14px;">
+        <p class="muted small">Belum ada item ditambahkan.</p>
+      </div>
+
+      <div class="form-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-coral" id="btnSimpanInvoice">Buat Invoice</button>
+      </div>
+    `;
+    openModal('Buat Invoice / Tagihan Baru', html);
+
+    document.getElementById('btnTambahItem').addEventListener('click', () => {
+      const layananId = document.getElementById('invoiceLayanan').value;
+      const qty = parseInt(document.getElementById('invoiceQty').value) || 1;
+      const layanan = layananList.find(l => l.id === layananId);
+      if (!layanan) return;
+      this.itemSementara.push({ ...layanan, qty, subtotal: layanan.harga * qty });
+      this.renderItemPreview();
+    });
+
+    document.getElementById('btnSimpanInvoice').addEventListener('click', () => this.simpanInvoice());
+
+    this.renderItemPreview();
+  },
+
+  renderItemPreview() {
+    const container = document.getElementById('invoiceItemList');
+    if (this.itemSementara.length === 0) {
+      container.innerHTML = '<p class="muted small">Belum ada item ditambahkan.</p>';
+      return;
+    }
+    const total = this.itemSementara.reduce((s, i) => s + i.subtotal, 0);
+    container.innerHTML = `
+      ${this.itemSementara.map((i, idx) => `
+        <div class="line">
+          <span>${i.nama} × ${i.qty}</span>
+          <span>${formatRupiah(i.subtotal)}
+            <button type="button" onclick="BillingModule.hapusItem(${idx})" style="color:var(--coral); margin-left:8px;">&times;</button>
+          </span>
+        </div>
+      `).join('')}
+      <div class="line total"><span>Total</span><span>${formatRupiah(total)}</span></div>
+    `;
+  },
+
+  hapusItem(idx) {
+    this.itemSementara.splice(idx, 1);
+    this.renderItemPreview();
+  },
+
+  simpanInvoice() {
+    const pasienId = document.getElementById('invoicePasien').value;
+    if (!pasienId) { showToast('Pilih pasien terlebih dahulu'); return; }
+    if (this.itemSementara.length === 0) { showToast('Tambahkan minimal satu layanan'); return; }
+
+    const pasien = Storage.get(DB_KEYS.PASIEN).find(p => p.id === pasienId);
+    const list = Storage.get(DB_KEYS.INVOICE);
+    const total = this.itemSementara.reduce((s, i) => s + i.subtotal, 0);
+
+    const invoiceBaru = {
+      id: Storage.nextId('INV', list),
+      pasienId,
+      pasienNama: pasien.nama,
+      items: this.itemSementara,
+      total,
+      status: 'belum_lunas',
+      dibuatPada: new Date().toISOString(),
+    };
+    list.push(invoiceBaru);
+    Storage.save(DB_KEYS.INVOICE, list);
+    closeModal();
+    showToast(`Invoice ${invoiceBaru.id} berhasil dibuat — ${formatRupiah(total)}`);
+    App.renderView('billing');
+  },
+
+  lihatInvoice(id) {
+    const inv = Storage.get(DB_KEYS.INVOICE).find(i => i.id === id);
+    if (!inv) return;
+    const html = `
+      <div class="grid grid-2" style="margin-bottom:14px;">
+        <div><span class="muted small">No. Invoice</span><br><strong>${inv.id}</strong></div>
+        <div><span class="muted small">Pasien</span><br><strong>${inv.pasienNama}</strong></div>
+        <div><span class="muted small">Tanggal</span><br><strong>${formatTanggal(inv.dibuatPada)}</strong></div>
+        <div><span class="muted small">Status</span><br><span class="badge ${inv.status === 'lunas' ? 'badge-teal' : 'badge-coral'}">${inv.status === 'lunas' ? 'Lunas' : 'Belum Lunas'}</span></div>
+      </div>
+      <div class="invoice-preview">
+        ${inv.items.map(i => `
+          <div class="line"><span>${i.nama} × ${i.qty}</span><span>${formatRupiah(i.subtotal)}</span></div>
+        `).join('')}
+        <div class="line total"><span>Total</span><span>${formatRupiah(inv.total)}</span></div>
+      </div>
+      ${inv.status === 'belum_lunas' ? `<div class="form-actions"><button class="btn btn-coral" onclick="BillingModule.tandaiLunas('${inv.id}'); closeModal();">Tandai Lunas</button></div>` : ''}
+    `;
+    openModal(`Invoice ${inv.id}`, html);
+  },
+
+  tandaiLunas(id) {
+    const list = Storage.get(DB_KEYS.INVOICE);
+    const inv = list.find(i => i.id === id);
+    if (!inv) return;
+    inv.status = 'lunas';
+    inv.lunasPada = new Date().toISOString();
+    Storage.save(DB_KEYS.INVOICE, list);
+    showToast(`Invoice ${inv.id} ditandai lunas`);
+    App.renderView('billing');
+  },
+};
+
+
+/**
+ * dashboard.js — Ringkasan operasional klinik
+ */
+
+const DashboardModule = {
+
+  render() {
+    const today = new Date().toISOString().slice(0, 10);
+    const pasienList = Storage.get(DB_KEYS.PASIEN);
+    const antrianHariIni = Storage.get(DB_KEYS.ANTRIAN).filter(a => a.tanggal === today);
+    const menunggu = antrianHariIni.filter(a => a.status === 'menunggu');
+    const invoiceList = Storage.get(DB_KEYS.INVOICE);
+    const pendapatanHariIni = invoiceList
+      .filter(i => i.status === 'lunas' && i.lunasPada && i.lunasPada.slice(0,10) === today)
+      .reduce((s,i) => s + i.total, 0);
+    const rekamHariIni = Storage.get(DB_KEYS.REKAM_MEDIS).filter(r => r.tanggal === today);
+    const dokterList = Storage.get(DB_KEYS.DOKTER);
+    const hariIniNama = HARI[(new Date().getDay() + 6) % 7]; // getDay: 0=Minggu
+    const jadwalHariIni = Storage.get(DB_KEYS.JADWAL).filter(j => j.hari === hariIniNama);
+
+    return `
+      <div class="grid grid-4">
+        <div class="card stat-card">
+          <div class="stat-label">Total Pasien Terdaftar</div>
+          <div class="stat-value">${pasienList.length}</div>
+          <div class="stat-sub">Sepanjang waktu</div>
+        </div>
+        <div class="card stat-card accent-amber">
+          <div class="stat-label">Antrian Menunggu</div>
+          <div class="stat-value">${menunggu.length}</div>
+          <div class="stat-sub">Hari ini</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-label">Kunjungan Tercatat</div>
+          <div class="stat-value">${rekamHariIni.length}</div>
+          <div class="stat-sub">Hari ini</div>
+        </div>
+        <div class="card stat-card accent-coral">
+          <div class="stat-label">Pendapatan Hari Ini</div>
+          <div class="stat-value" style="font-size:1.5rem;">${formatRupiah(pendapatanHariIni)}</div>
+          <div class="stat-sub">Invoice lunas</div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Dokter Praktik Hari Ini (${hariIniNama})</h2></div>
+      <div class="grid grid-3">
+        ${jadwalHariIni.length === 0 ? '<p class="muted">Tidak ada jadwal praktik hari ini.</p>' :
+          jadwalHariIni.map(j => {
+            const dok = dokterList.find(d => d.id === j.dokterId);
+            return `
+              <div class="card">
+                <strong>${dok ? dok.nama : '-'}</strong><br>
+                <span class="badge badge-teal" style="margin:6px 0; display:inline-block;">${dok ? dok.spesialisasi : ''}</span>
+                <div class="muted small">${j.jamMulai} - ${j.jamSelesai}</div>
+              </div>
+            `;
+          }).join('')
+        }
+      </div>
+
+      <div class="section-head"><h2>Pasien Terbaru</h2></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No. RM</th><th>Nama</th><th>Terdaftar</th></tr></thead>
+          <tbody>
+            ${pasienList.slice(-5).reverse().map(p => `
+              <tr><td><span class="badge badge-teal">${p.id}</span></td><td>${p.nama}</td><td class="small muted">${formatTanggal(p.dibuatPada)}</td></tr>
+            `).join('') || '<tr class="empty-row"><td colspan="3">Belum ada pasien.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  },
+
+  afterRender() {},
+};
+
+
+/**
+ * app.js — Router utama & inisialisasi aplikasi
+ */
+
+const VIEWS = {
+  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan operasional klinik hari ini', module: DashboardModule },
+  pasien: { title: 'Pendaftaran Pasien', subtitle: 'Kelola data pasien terdaftar', module: PasienModule },
+  rekam: { title: 'Rekam Medis', subtitle: 'Riwayat pemeriksaan & diagnosis pasien', module: RekamMedisModule },
+  antrian: { title: 'Antrian', subtitle: 'Kelola nomor antrian pasien hari ini', module: AntrianModule },
+  jadwal: { title: 'Jadwal Dokter', subtitle: 'Jadwal praktik dokter per hari', module: JadwalModule },
+  billing: { title: 'Billing & Pembayaran', subtitle: 'Buat invoice dan catat pembayaran', module: BillingModule },
+};
+
+const App = {
+  currentView: 'dashboard',
+
+  init() {
+    Storage.seedIfEmpty();
+    this.bindNav();
+    this.bindModal();
+    this.bindReset();
+    this.startClock();
+    this.renderView('dashboard');
+  },
+
+  bindNav() {
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        this.renderView(btn.dataset.view);
+      });
+    });
+  },
+
+  renderView(viewKey) {
+    this.currentView = viewKey;
+    const view = VIEWS[viewKey];
+    document.getElementById('viewTitle').textContent = view.title;
+    document.getElementById('viewSubtitle').textContent = view.subtitle;
+    document.getElementById('view-root').innerHTML = view.module.render();
+    if (typeof view.module.afterRender === 'function') view.module.afterRender();
+  },
+
+  bindModal() {
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  },
+
+  bindReset() {
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      if (confirm('Yakin ingin menghapus SEMUA data (pasien, rekam medis, antrian, invoice)? Tindakan ini tidak bisa dibatalkan.')) {
+        Storage.resetAll();
+        Storage.seedIfEmpty();
+        showToast('Semua data berhasil direset');
+        this.renderView(this.currentView);
+      }
+    });
+  },
+
+  startClock() {
+    const update = () => {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    };
+    update();
+    setInterval(update, 1000);
+  },
+};
+
+document.addEventListener('DOMContentLoaded', () => App.init());
+
+</script>
+</body>
+</html>
